@@ -1,0 +1,17 @@
+{
+  "name": "ictmu-trip-expense-breakdown",
+  "version": "2.0.0",
+  "description": "ICTMU Group Trip Expense Breakdown System — SQLite backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sql.js": "^1.10.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

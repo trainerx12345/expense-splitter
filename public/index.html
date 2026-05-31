@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICTMU Trip Expense Breakdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" style="display:none;">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="login-logo-title">ICTMU</div>
+        <div class="login-logo-sub">Trip Expense Breakdown</div>
+      </div>
+    </div>
+    <div class="login-divider"></div>
+    <div class="login-field"><label class="login-label">Username</label><input type="text" id="login-user" class="login-input" placeholder="Enter username" autocomplete="username"></div>
+    <div class="login-field"><label class="login-label">Password</label><input type="password" id="login-pass" class="login-input" placeholder="Enter password" autocomplete="current-password"></div>
+    <div id="login-error" class="login-error"></div>
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-expiry-note"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Sessions expire daily at 7:00 PM</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen" style="display:none; flex-direction:column; min-height:100vh;">
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="nav-brand">
+        <div class="nav-brand-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+        <span class="nav-brand-text">ICTMU Trip Expense Breakdown</span>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span id="nav-user"></span></span>
+        <button class="nav-logout" onclick="doLogout()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- HOME -->
+    <div id="view-home" style="display:none;">
+      <div class="view-inner">
+        <div class="page-header">
+          <div class="page-eyebrow">Overview</div>
+          <h1 class="page-title">All Trips</h1>
+          <p class="page-sub">Manage group expense settlements across all field trips.</p>
+        </div>
+        <div class="action-bar">
+          <div class="search-wrap">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" placeholder="Search trips or members…" oninput="searchQuery=this.value;renderHome()">
+          </div>
+          <div class="action-bar-right">
+            <input type="file" id="import-file-input" accept=".md,.xlsx,.xls,text/markdown" style="display:none" onchange="handleImport(event)">
+            <button class="btn btn-ghost-sm" onclick="downloadTemplate()" title="Download .xlsx template">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Template
+            </button>
+            <button class="btn btn-secondary-sm" onclick="triggerImport()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Import .md / .xlsx
+            </button>
+            <button class="btn btn-primary-sm" id="btn-new-trip" onclick="toggleNewTrip()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              New Trip
+            </button>
+          </div>
+        </div>
+
+        <!-- New Trip Panel -->
+        <div id="new-trip-panel" class="new-trip-panel">
+          <div class="new-trip-inner">
+            <div class="ntp-title">Create New Trip</div>
+            <div class="ntp-grid">
+              <div class="field"><label class="field-label">Trip Title</label><input type="text" class="field-input" id="nt-title" placeholder="e.g. Q3 Field Mission — Baguio"></div>
+              <div class="field-row">
+                <div class="field"><label class="field-label">Date From</label><input type="date" class="field-input" id="nt-from"></div>
+                <div class="field"><label class="field-label">Date To</label><input type="date" class="field-input" id="nt-to"></div>
+              </div>
+            </div>
+            <div class="field" style="margin-top:.75rem;">
+              <label class="field-label">Team Members</label>
+              <div class="field-inline">
+                <input type="text" class="field-input" id="nt-emp" placeholder="Member name" onkeydown="if(event.key==='Enter')addMember()">
+                <button class="btn btn-secondary-sm" onclick="addMember()">Add</button>
+              </div>
+              <div id="nt-chips" class="chip-list"></div>
+            </div>
+            <div class="ntp-actions">
+              <button class="btn btn-primary-sm" onclick="saveNewTrip()">Create Trip</button>
+              <button class="btn btn-ghost-sm" onclick="toggleNewTrip()">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="trip-grid" class="trip-grid"></div>
+      </div>
+    </div>
+
+    <!-- TRIP DETAIL -->
+    <div id="view-trip" style="display:none;">
+      <div class="view-inner">
+        <div class="trip-banner" id="trip-banner"></div>
+
+        <!-- Log Expense -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Log Expense</span></div>
+          <div class="card-body">
+            <div class="exp-form-grid">
+              <div class="field"><label class="field-label">Type</label>
+                <select class="field-select" id="exp-type" onchange="onExpTypeChange()">
+                  <option value="group">Group Expense</option>
+                  <option value="advance">Advance Payment</option>
+                  <option value="transfer">Transfer</option>
+                </select>
+              </div>
+              <div class="field"><label class="field-label">Description</label><input type="text" class="field-input" id="exp-desc" placeholder="e.g. MCDO Lunch"></div>
+              <div class="field"><label class="field-label">Paid By</label><select class="field-select" id="exp-paidby"></select></div>
+              <div class="field" id="exp-to-wrap" style="display:none;"><label class="field-label">To (Recipient)</label><select class="field-select" id="exp-to"></select></div>
+              <div class="field" id="exp-amount-wrap" style="display:none;"><label class="field-label">Amount (₱)</label><input type="number" class="field-input" id="exp-amount" placeholder="0.00" min="0" step="0.01"></div>
+              <div class="field exp-add-wrap"><label class="field-label">&nbsp;</label>
+                <button class="btn btn-primary-sm btn-full" onclick="addExpense()">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expense Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Expenses</span>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+              <button id="exp-sort-btn" class="btn btn-ghost-sm" onclick="cycleExpSort()">↕ Sort: Default</button>
+              <span id="exp-count-badge" class="count-badge">0</span>
+            </div>
+          </div>
+          <div id="exp-list-wrap"></div>
+        </div>
+
+        <!-- Breakdown -->
+        <div id="breakdown-section" style="display:none;">
+          <div class="section-label">Settlement Summary</div>
+          <div id="stat-grid" class="stat-grid"></div>
+          <div class="section-label" style="margin-top:1.5rem;">Per Member</div>
+          <div id="person-grid" class="person-grid"></div>
+          <div class="section-label" style="margin-top:1.5rem;">Settle Up</div>
+          <div id="settle-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- DELETE TRIP MODAL -->
+<div id="del-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Delete Trip</div>
+    <div class="modal-body">This will permanently remove this trip and all expense records. This cannot be undone.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-sm" onclick="closeDelModal()">Cancel</button>
+      <button class="btn btn-danger-solid" onclick="confirmDelete()">Delete Trip</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD SUB-ITEM MODAL -->
+<div id="sub-modal" class="modal-overlay">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-title" id="sub-modal-title">Add Sub-item</div>
+    <div class="field"><label class="field-label">Description</label><input type="text" class="field-input" id="sub-desc" placeholder="e.g. Café drinks"></div>
+    <div class="field"><label class="field-label">Amount (₱)</label><input type="number" class="field-input" id="sub-amount" placeholder="0.00" min="0" step="0.01"></div>
+    <div class="field">
+      <label class="field-label">Split With</label>
+      <div id="sub-split-checkboxes" class="split-checkboxes"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost-sm" onclick="closeSubModal()">Cancel</button>
+      <button class="btn btn-primary-sm" onclick="saveSubItem()">Save Sub-item</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="xlsx.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
